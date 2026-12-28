@@ -5,86 +5,77 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>高雄市路竹區下坑國民小學 - 支出憑證 / 請購單</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         @media print {
-            @page { size: A4; margin: 10mm; }
-            body { background: white !important; }
+            @page { size: A4; margin: 8mm; }
+            body { background: white !important; color: black !important; padding: 0 !important; margin: 0 !important; }
             .no-print { display: none !important; }
             .max-w-5xl { max-width: 100% !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+            input { border: none !important; background: transparent !important; }
         }
         table { border-collapse: collapse; }
-        th, td { border: 1px solid #1f2937; }
-        input, textarea { font-family: inherit; }
+        th, td { border: 2px solid #1f2937; }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen py-6 px-4 text-gray-800">
+<body class="bg-gray-50 min-h-screen py-6 px-3 text-gray-800">
 
-    <div class="max-w-5xl mx-auto bg-white p-6 rounded-xl shadow-md border border-gray-100">
+    <div class="max-w-5xl mx-auto bg-white p-4 sm:p-6 rounded-xl shadow-md border border-gray-100">
         <div class="flex flex-wrap justify-end gap-2 mb-4 no-print">
             <button onclick="window.print()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm">列印</button>
-            <button onclick="exportToExcel()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">下載 Excel</button>
-            <button onclick="resetForm()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm">重設</button>
+            <button onclick="exportToExcel()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">下載 Excel 檔</button>
+            <button onclick="resetForm()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm">重設表單</button>
         </div>
 
-        <div class="text-center mb-6">
-            <h1 class="text-2xl font-bold">高雄市路竹區下坑國民小學</h1>
-            <h2 class="text-xl font-bold mt-1">粘貼憑證用紙</h2>
+        <div class="text-center mb-4">
+            <h1 class="text-xl sm:text-2xl font-bold">高雄市路竹區下坑國民小學</h1>
+            <h2 class="text-lg sm:text-xl font-bold mt-1">粘貼憑證用紙</h2>
         </div>
 
-        <!-- 上傳區 -->
-        <div class="no-print mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <label class="block font-medium mb-2">上傳發票照片（自動 OCR 辨識）</label>
-            <input type="file" id="invoiceFile" accept="image/*" multiple class="block w-full text-sm" onchange="handleFiles(this.files)">
-            <div id="ocrStatus" class="mt-2 text-sm text-blue-700"></div>
-            <div id="previewArea" class="mt-3 flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- 憑證上方金額 -->
-        <div class="mb-6">
-            <table class="w-full text-sm">
+        <!-- 金額欄位 -->
+        <div class="mb-6 overflow-x-auto">
+            <table class="w-full text-sm border-2 border-gray-800">
                 <tr>
-                    <td class="p-2 text-center font-medium" colspan="11">金　　額</td>
+                    <td colspan="10" class="p-2 text-center font-bold bg-gray-50">金　　額</td>
                 </tr>
-                <tr class="text-center text-xs">
-                    <td class="w-12">億</td><td class="w-12">千萬</td><td class="w-12">百萬</td><td class="w-12">十萬</td>
-                    <td class="w-12">萬</td><td class="w-12">千</td><td class="w-12">百</td><td class="w-12">十</td><td class="w-12">元</td>
-                    <td class="px-4">用途說明</td>
+                <tr class="text-center text-xs bg-gray-50">
+                    <td class="w-10 p-1">億</td><td class="w-10 p-1">千萬</td><td class="w-10 p-1">百萬</td><td class="w-10 p-1">十萬</td>
+                    <td class="w-10 p-1">萬</td><td class="w-10 p-1">千</td><td class="w-10 p-1">百</td><td class="w-10 p-1">十</td><td class="w-10 p-1">元</td>
+                    <td class="p-1">用途說明</td>
                 </tr>
-                <tr class="text-center font-mono text-lg" id="amountRow">
-                    <td id="d8">0</td><td id="d7">0</td><td id="d6">0</td><td id="d5">0</td>
-                    <td id="d4">0</td><td id="d3">0</td><td id="d2">0</td><td id="d1">0</td><td id="d0">0</td>
-                    <td class="px-4"><input id="purpose" type="text" class="w-full border-b text-center" placeholder="用途說明"></td>
+                <tr class="text-center font-mono text-lg">
+                    <td id="d8" class="p-1">0</td><td id="d7" class="p-1">0</td><td id="d6" class="p-1">0</td><td id="d5" class="p-1">0</td>
+                    <td id="d4" class="p-1">0</td><td id="d3" class="p-1">0</td><td id="d2" class="p-1">0</td><td id="d1" class="p-1">0</td><td id="d0" class="p-1">0</td>
+                    <td class="p-1"><input id="purpose" type="text" class="w-full text-center border-0 focus:outline-none" placeholder="用途說明"></td>
                 </tr>
             </table>
-            <div class="text-right mt-2 font-bold text-lg">合計金額：<span id="totalDisplay">0</span> 元</div>
+            <div class="text-right mt-2 font-bold">合計金額：<span id="totalDisplay" class="text-blue-700">0</span> 元</div>
         </div>
 
         <!-- 請購單 -->
-        <div class="mb-4">
+        <div>
             <h2 class="text-xl font-bold text-center mb-3">請 購（修）單</h2>
-            <div class="flex flex-wrap gap-4 text-sm mb-3">
-                <div>填單日期：<input id="formDate" type="text" class="border-b w-40 text-center" placeholder="例：114年6月17日"></div>
-                <div>經費來源：<input id="fundSource" type="text" class="border-b w-64"></div>
+            <div class="flex flex-wrap gap-4 text-sm mb-3 justify-center">
+                <div>填單日期：<input id="formDate" type="text" class="border-b border-gray-400 w-36 text-center" placeholder="例：113年6月17日"></div>
+                <div>經費來源：<input id="fundSource" type="text" class="border-b border-gray-400 w-64"></div>
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-sm" id="itemTable">
+                <table class="w-full text-sm border-2 border-gray-800">
                     <thead>
                         <tr class="bg-gray-50 text-center">
                             <th class="p-2">品名</th>
-                            <th class="p-2 w-24">規格</th>
-                            <th class="p-2 w-16">單位</th>
-                            <th class="p-2 w-16">數量</th>
-                            <th class="p-2 w-20">單價</th>
-                            <th class="p-2 w-24">總價</th>
-                            <th class="p-2 w-40">用途說明</th>
-                            <th class="p-2 w-12 no-print"></th>
+                            <th class="p-2 w-20">規格</th>
+                            <th class="p-2 w-14">單位</th>
+                            <th class="p-2 w-14">數量</th>
+                            <th class="p-2 w-16">單價</th>
+                            <th class="p-2 w-16">總價</th>
+                            <th class="p-2 w-32">用途說明</th>
+                            <th class="p-2 w-10 no-print"></th>
                         </tr>
                     </thead>
                     <tbody id="itemRows"></tbody>
                     <tfoot>
-                        <tr class="font-bold">
+                        <tr class="font-bold bg-blue-50">
                             <td colspan="5" class="text-right p-2">合計</td>
                             <td class="text-center p-2" id="footTotal">0</td>
                             <td colspan="2"></td>
@@ -95,7 +86,7 @@
             <button onclick="addItemRow()" class="mt-3 px-4 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded text-sm no-print">＋ 新增品項</button>
         </div>
 
-        <p class="text-xs text-gray-500 mt-6 no-print">此表格依下坑國小粘貼憑證用紙與請購單格式製作。OCR 結果請務必核對後再使用。</p>
+        <p class="mt-4 text-xs text-gray-500 no-print">此表格依下坑國小粘貼憑證用紙與請購單格式製作。請直接填寫品項，總額會自動計算並帶入上方金額欄位。</p>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
@@ -106,16 +97,15 @@
             const tbody = document.getElementById("itemRows");
             const id = itemCount++;
             const tr = document.createElement("tr");
-            tr.id = `row-${id}`;
             tr.innerHTML = `
-                <td class="p-1"><input type="text" class="w-full px-1" value="${data.name || ''}" oninput="calc()"></td>
-                <td class="p-1"><input type="text" class="w-full px-1 text-center" value="${data.spec || ''}"></td>
-                <td class="p-1"><input type="text" class="w-full px-1 text-center" value="${data.unit || '組'}"></td>
-                <td class="p-1"><input type="number" min="0" class="w-full px-1 text-center qty" value="${data.qty || 0}" oninput="calc()"></td>
-                <td class="p-1"><input type="number" min="0" class="w-full px-1 text-center price" value="${data.price || 0}" oninput="calc()"></td>
+                <td class="p-1"><input type="text" class="w-full px-1 text-center border-0 focus:outline-none" value="${data.name || ''}"></td>
+                <td class="p-1"><input type="text" class="w-full px-1 text-center border-0 focus:outline-none" value="${data.spec || ''}"></td>
+                <td class="p-1"><input type="text" class="w-full px-1 text-center border-0 focus:outline-none" value="${data.unit || '組'}"></td>
+                <td class="p-1"><input type="number" min="0" class="w-full px-1 text-center border-0 focus:outline-none qty" value="${data.qty || 0}" oninput="calc()"></td>
+                <td class="p-1"><input type="number" min="0" class="w-full px-1 text-center border-0 focus:outline-none price" value="${data.price || 0}" oninput="calc()"></td>
                 <td class="p-1 text-center font-medium total">0</td>
-                <td class="p-1"><input type="text" class="w-full px-1" value="${data.purpose || ''}"></td>
-                <td class="p-1 text-center no-print"><button onclick="this.closest('tr').remove(); calc();" class="text-red-500">刪</button></td>
+                <td class="p-1"><input type="text" class="w-full px-1 text-center border-0 focus:outline-none" value="${data.purpose || ''}"></td>
+                <td class="p-1 text-center no-print"><button onclick="this.closest('tr').remove(); calc();" class="text-red-600 font-bold">×</button></td>
             `;
             tbody.appendChild(tr);
             calc();
@@ -124,10 +114,11 @@
         function calc() {
             let sum = 0;
             document.querySelectorAll("#itemRows tr").forEach(tr => {
-                const qty = parseFloat(tr.querySelector(".qty").value) || 0;
-                const price = parseFloat(tr.querySelector(".price").value) || 0;
+                const qty = parseFloat(tr.querySelector(".qty")?.value) || 0;
+                const price = parseFloat(tr.querySelector(".price")?.value) || 0;
                 const total = qty * price;
-                tr.querySelector(".total").textContent = total.toLocaleString();
+                const totalCell = tr.querySelector(".total");
+                if (totalCell) totalCell.textContent = total.toLocaleString();
                 sum += total;
             });
             document.getElementById("totalDisplay").textContent = sum.toLocaleString();
@@ -143,103 +134,121 @@
             }
         }
 
-        async function handleFiles(files) {
-            const status = document.getElementById("ocrStatus");
-            const preview = document.getElementById("previewArea");
-            preview.innerHTML = "";
-            status.textContent = "正在辨識中，請稍候（首次可能較慢）...";
-
-            for (const file of files) {
-                const img = document.createElement("img");
-                img.src = URL.createObjectURL(file);
-                img.className = "h-24 object-contain border rounded";
-                preview.appendChild(img);
-
-                try {
-                    const result = await Tesseract.recognize(file, "chi_tra+eng", {
-                        logger: m => {
-                            if (m.status === "recognizing text") {
-                                status.textContent = `辨識中... ${Math.round(m.progress * 100)}%`;
-                            }
-                        }
-                    });
-                    const text = result.data.text;
-                    console.log(text);
-                    // 簡單解析嘗試
-                    parseAndFill(text);
-                } catch (e) {
-                    console.error(e);
-                    status.textContent = "辨識失敗，請手動填寫。";
-                }
-            }
-            status.textContent = "辨識完成，請核對並修正品項。";
-        }
-
-        function parseAndFill(text) {
-            const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-            lines.forEach(line => {
-                const nums = line.match(/\d+/g);
-                if (nums && nums.length >= 2) {
-                    const qty = parseInt(nums[nums.length - 2]);
-                    const price = parseInt(nums[nums.length - 1]);
-                    if (qty > 0 && price > 0 && qty < 1000 && price < 100000) {
-                        const name = line.replace(/\d+/g, "").replace(/[*\/]/g, " ").trim();
-                        if (name.length > 1) {
-                            addItemRow({
-                                name: name.slice(0, 40),
-                                qty: qty,
-                                price: Math.round(price / (qty > 1 ? qty : 1)),
-                                unit: "組"
-                            });
-                        }
-                    }
-                }
-            });
-        }
-
         function exportToExcel() {
+            const formDate = document.getElementById("formDate").value || "";
+            const fundSource = document.getElementById("fundSource").value || "";
+            const purpose = document.getElementById("purpose").value || "";
+            const total = document.getElementById("footTotal").textContent;
+            const rows = document.querySelectorAll("#itemRows tr");
+
             const data = [
-                ["高雄市路竹區下坑國民小學 粘貼憑證用紙"],
-                ["請購單"],
+                ["高雄市路竹區下坑國民小學", "", "", "", "", "", ""],
+                ["粘貼憑證用紙", "", "", "", "", "", ""],
+                ["", "", "", "", "", "", ""],
+                ["金額", "億", "千萬", "百萬", "十萬", "萬", "千", "百", "十", "元", "用途說明"],
+                ["", document.getElementById("d8").textContent, document.getElementById("d7").textContent, document.getElementById("d6").textContent, document.getElementById("d5").textContent, document.getElementById("d4").textContent, document.getElementById("d3").textContent, document.getElementById("d2").textContent, document.getElementById("d1").textContent, document.getElementById("d0").textContent, purpose],
+                ["", "", "", "", "", "", ""],
+                ["請 購（修）單", "", "", "", "", "", ""],
+                [`填單日期：${formDate}          經費來源：${fundSource}`, "", "", "", "", "", ""],
                 ["品名", "規格", "單位", "數量", "單價", "總價", "用途說明"]
             ];
-            document.querySelectorAll("#itemRows tr").forEach(tr => {
+
+            rows.forEach(tr => {
                 const inputs = tr.querySelectorAll("input");
                 data.push([
-                    inputs[0].value,
-                    inputs[1].value,
-                    inputs[2].value,
-                    inputs[3].value,
-                    inputs[4].value,
-                    tr.querySelector(".total").textContent,
-                    inputs[5].value
+                    inputs[0]?.value || "",
+                    inputs[1]?.value || "",
+                    inputs[2]?.value || "",
+                    inputs[3]?.value || "",
+                    inputs[4]?.value || "",
+                    tr.querySelector(".total")?.textContent || "0",
+                    inputs[5]?.value || ""
                 ]);
             });
-            data.push(["合計", "", "", "", "", document.getElementById("footTotal").textContent, ""]);
+
+            data.push(["合計", "", "", "", "", total, ""]);
 
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(data);
-            XLSX.utils.book_append_sheet(wb, ws, "請購單");
+
+            const border = {
+                top: { style: "thin", color: { rgb: "111827" } },
+                bottom: { style: "thin", color: { rgb: "111827" } },
+                left: { style: "thin", color: { rgb: "111827" } },
+                right: { style: "thin", color: { rgb: "111827" } }
+            };
+            const base = { font: { name: "微軟正黑體", sz: 11 }, alignment: { horizontal: "center", vertical: "center", wrapText: true }, border };
+            const apply = (addr, extra = {}) => {
+                if (!ws[addr]) ws[addr] = { t: "s", v: "" };
+                ws[addr].s = { ...base, ...extra, font: { ...base.font, ...(extra.font || {}) }, alignment: { ...base.alignment, ...(extra.alignment || {}) } };
+            };
+
+            // Merges
+            ws["!merges"] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
+                { s: { r: 6, c: 0 }, e: { r: 6, c: 6 } },
+                { s: { r: 7, c: 0 }, e: { r: 7, c: 6 } }
+            ];
+
+            // Title styles
+            apply("A1", { font: { sz: 16, bold: true }, border: {} });
+            apply("A2", { font: { sz: 14, bold: true }, border: {} });
+            apply("A7", { font: { sz: 14, bold: true }, border: {} });
+            apply("A8", { font: { sz: 11, bold: true }, border: {} });
+
+            // Amount header
+            ["A4","B4","C4","D4","E4","F4","G4","H4","I4","J4","K4"].forEach(a => apply(a, { font: { bold: true }, fill: { fgColor: { rgb: "F3F4F6" } } }));
+            ["B5","C5","D5","E5","F5","G5","H5","I5","J5"].forEach(a => apply(a, { font: { sz: 14, bold: true } }));
+            apply("K5", { alignment: { horizontal: "left" } });
+
+            // Item header
+            const itemHeaderRow = 9;
+            ["A9","B9","C9","D9","E9","F9","G9"].forEach(a => apply(a, { font: { bold: true }, fill: { fgColor: { rgb: "F3F4F6" } } }));
+
+            // Item rows
+            const firstItem = 10;
+            const lastItem = firstItem + rows.length - 1;
+            for (let r = firstItem; r <= lastItem; r++) {
+                ["A","B","C","D","E","F","G"].forEach(col => {
+                    apply(`${col}${r}`, {});
+                });
+            }
+
+            // Total row
+            const totalRow = lastItem + 1;
+            apply(`A${totalRow}`, { font: { bold: true }, alignment: { horizontal: "right" }, fill: { fgColor: { rgb: "EFF6FF" } } });
+            for (let c = 1; c <= 4; c++) apply(XLSX.utils.encode_cell({ r: totalRow - 1, c }), { fill: { fgColor: { rgb: "EFF6FF" } } });
+            apply(`F${totalRow}`, { font: { bold: true }, fill: { fgColor: { rgb: "EFF6FF" } } });
+            apply(`G${totalRow}`, { fill: { fgColor: { rgb: "EFF6FF" } } });
+
+            ws["!cols"] = [{ wch: 28 }, { wch: 12 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 12 }, { wch: 28 }];
+            ws["!rows"] = [
+                { hpt: 28 }, { hpt: 22 }, { hpt: 8 },
+                { hpt: 20 }, { hpt: 24 }, { hpt: 8 },
+                { hpt: 22 }, { hpt: 20 }, { hpt: 22 }
+            ];
+            for (let i = 0; i < rows.length; i++) ws["!rows"].push({ hpt: 22 });
+            ws["!rows"].push({ hpt: 24 });
+
+            ws["!pageSetup"] = { orientation: "portrait", paperSize: 9, fitToWidth: 1, fitToHeight: 1 };
+
+            XLSX.utils.book_append_sheet(wb, ws, "支出憑證");
             XLSX.writeFile(wb, "下坑國小_支出憑證請購單.xlsx");
         }
 
         function resetForm() {
             document.getElementById("itemRows").innerHTML = "";
             itemCount = 0;
-            addItemRow();
-            addItemRow();
-            addItemRow();
+            for (let i = 0; i < 5; i++) addItemRow();
             document.getElementById("purpose").value = "";
             document.getElementById("formDate").value = "";
             document.getElementById("fundSource").value = "";
             calc();
         }
 
-        // 初始化三列空白
         window.onload = () => {
-            addItemRow();
-            addItemRow();
-            addItemRow();
+            for (let i = 0; i < 5; i++) addItemRow();
         };
     </script>
 </body>
