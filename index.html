@@ -10,7 +10,7 @@
     <style>
         @media print {
             @page { size: A4; margin: 8mm; }
-            body { background: white !important; color: black !important; padding: 0 !important; margin: 0 !important; }
+            body { background: white !important; }
             .no-print { display: none !important; }
             .max-w-5xl { max-width: 100% !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
             input { border: none !important; background: transparent !important; }
@@ -31,6 +31,11 @@
         <div class="text-center mb-4">
             <h1 class="text-xl sm:text-2xl font-bold">高雄市路竹區下坑國民小學</h1>
             <h2 class="text-lg sm:text-xl font-bold mt-1">粘貼憑證用紙</h2>
+        </div>
+
+        <div class="mb-4 text-sm text-center">
+            填單日期：<input id="formDate" type="text" class="border-b border-gray-400 w-36 text-center" placeholder="例：113年6月17日">
+            　經費來源：<input id="fundSource" type="text" class="border-b border-gray-400 w-64">
         </div>
 
         <!-- 金額欄位 -->
@@ -56,11 +61,6 @@
         <!-- 請購單 -->
         <div>
             <h2 class="text-xl font-bold text-center mb-3">請 購（修）單</h2>
-            <div class="flex flex-wrap gap-4 text-sm mb-3 justify-center">
-                <div>填單日期：<input id="formDate" type="text" class="border-b border-gray-400 w-36 text-center" placeholder="例：113年6月17日"></div>
-                <div>經費來源：<input id="fundSource" type="text" class="border-b border-gray-400 w-64"></div>
-            </div>
-
             <div class="overflow-x-auto">
                 <table class="w-full text-sm border-2 border-gray-800">
                     <thead>
@@ -88,13 +88,11 @@
             <button onclick="addItemRow()" class="mt-3 px-4 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded text-sm no-print">＋ 新增品項</button>
         </div>
 
-        <p class="mt-4 text-xs text-gray-500 no-print">此表格依下坑國小粘貼憑證用紙與請購單格式製作。請直接填寫品項，總額會自動計算並帶入上方金額欄位。</p>
+        <p class="mt-4 text-xs text-gray-500 no-print">此表格依下坑國小粘貼憑證用紙與請購單格式製作。</p>
     </div>
 
     <script>
-        const { Document, Packer, Paragraph, Table, TableRow, TableCell, TextRun, AlignmentType, WidthType, BorderStyle, HeadingLevel } = docx;
-
-        let itemCount = 0;
+        const { Document, Packer, Paragraph, Table, TableRow, TableCell, TextRun, AlignmentType, WidthType, BorderStyle } = docx;
 
         function addItemRow(data = {}) {
             const tbody = document.getElementById("itemRows");
@@ -136,18 +134,24 @@
             }
         }
 
-        function createCell(text, options = {}) {
+        function cell(text, opts = {}) {
+            const w = opts.width || 1000;
             return new TableCell({
+                width: { size: w, type: WidthType.DXA },
                 children: [new Paragraph({
-                    children: [new TextRun({ text: String(text || ""), font: "微軟正黑體", size: options.size || 22, bold: options.bold || false })],
-                    alignment: options.align || AlignmentType.CENTER
+                    alignment: opts.align || AlignmentType.CENTER,
+                    children: [new TextRun({
+                        text: String(text ?? ""),
+                        font: "微軟正黑體",
+                        size: opts.size || 20,
+                        bold: !!opts.bold
+                    })]
                 })],
-                width: { size: options.width || 1000, type: WidthType.DXA },
                 borders: {
-                    top: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
-                    bottom: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
-                    left: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
-                    right: { style: BorderStyle.SINGLE, size: 4, color: "000000" }
+                    top: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+                    bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+                    left: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+                    right: { style: BorderStyle.SINGLE, size: 6, color: "000000" }
                 }
             });
         }
@@ -156,108 +160,136 @@
             const formDate = document.getElementById("formDate").value || "";
             const fundSource = document.getElementById("fundSource").value || "";
             const purpose = document.getElementById("purpose").value || "";
-            const total = document.getElementById("footTotal").textContent;
+            const totalText = document.getElementById("footTotal").textContent || "0";
             const rows = Array.from(document.querySelectorAll("#itemRows tr"));
 
-            const amountDigits = ["億","千萬","百萬","十萬","萬","千","百","十","元"].map((_, i) => document.getElementById("d" + (8 - i)).textContent);
+            const digits = [];
+            for (let i = 8; i >= 0; i--) digits.push(document.getElementById("d" + i).textContent);
 
-            // 金額表格
+            // 金額欄位表
             const amountTable = new Table({
-                width: { size: 9000, type: WidthType.DXA },
+                width: { size: 9360, type: WidthType.DXA },
                 rows: [
+                    new TableRow({ children: [cell("金　　額", { bold: true, width: 9360, size: 22 })] }),
                     new TableRow({
                         children: [
-                            createCell("金　　額", { bold: true, width: 9000 }),
+                            cell("億", { bold: true, width: 800 }), cell("千萬", { bold: true, width: 800 }),
+                            cell("百萬", { bold: true, width: 800 }), cell("十萬", { bold: true, width: 800 }),
+                            cell("萬", { bold: true, width: 800 }), cell("千", { bold: true, width: 800 }),
+                            cell("百", { bold: true, width: 800 }), cell("十", { bold: true, width: 800 }),
+                            cell("元", { bold: true, width: 800 }), cell("用途說明", { bold: true, width: 2160 })
                         ]
                     }),
                     new TableRow({
                         children: [
-                            ...["億","千萬","百萬","十萬","萬","千","百","十","元"].map(t => createCell(t, { bold: true, width: 800 })),
-                            createCell("用途說明", { bold: true, width: 1800 })
-                        ]
-                    }),
-                    new TableRow({
-                        children: [
-                            ...amountDigits.map(d => createCell(d, { size: 28, bold: true, width: 800 })),
-                            createCell(purpose, { width: 1800, align: AlignmentType.LEFT })
+                            ...digits.map(d => cell(d, { bold: true, size: 28, width: 800 })),
+                            cell(purpose, { width: 2160, align: AlignmentType.LEFT })
                         ]
                     })
                 ]
             });
 
-            // 品項表格
-            const itemRows = [
-                new TableRow({
-                    children: [
-                        createCell("品名", { bold: true, width: 2800 }),
-                        createCell("規格", { bold: true, width: 1200 }),
-                        createCell("單位", { bold: true, width: 800 }),
-                        createCell("數量", { bold: true, width: 800 }),
-                        createCell("單價", { bold: true, width: 1000 }),
-                        createCell("總價", { bold: true, width: 1000 }),
-                        createCell("用途說明", { bold: true, width: 2400 })
-                    ]
-                })
-            ];
-
-            rows.forEach(tr => {
-                const inputs = tr.querySelectorAll("input");
-                itemRows.push(new TableRow({
-                    children: [
-                        createCell(inputs[0]?.value || "", { width: 2800 }),
-                        createCell(inputs[1]?.value || "", { width: 1200 }),
-                        createCell(inputs[2]?.value || "", { width: 800 }),
-                        createCell(inputs[3]?.value || "", { width: 800 }),
-                        createCell(inputs[4]?.value || "", { width: 1000 }),
-                        createCell(tr.querySelector(".total")?.textContent || "0", { width: 1000 }),
-                        createCell(inputs[5]?.value || "", { width: 2400 })
-                    ]
-                }));
+            // 請購單品項表
+            const itemHeader = new TableRow({
+                children: [
+                    cell("品名", { bold: true, width: 2600 }),
+                    cell("規格", { bold: true, width: 1200 }),
+                    cell("單位", { bold: true, width: 800 }),
+                    cell("數量", { bold: true, width: 800 }),
+                    cell("單價", { bold: true, width: 1000 }),
+                    cell("總價", { bold: true, width: 1000 }),
+                    cell("用途說明", { bold: true, width: 1960 })
+                ]
             });
 
-            itemRows.push(new TableRow({
+            const itemBody = rows.map(tr => {
+                const ins = tr.querySelectorAll("input");
+                return new TableRow({
+                    children: [
+                        cell(ins[0]?.value || "", { width: 2600 }),
+                        cell(ins[1]?.value || "", { width: 1200 }),
+                        cell(ins[2]?.value || "", { width: 800 }),
+                        cell(ins[3]?.value || "", { width: 800 }),
+                        cell(ins[4]?.value || "", { width: 1000 }),
+                        cell(tr.querySelector(".total")?.textContent || "0", { width: 1000 }),
+                        cell(ins[5]?.value || "", { width: 1960 })
+                    ]
+                });
+            });
+
+            const totalRow = new TableRow({
                 children: [
-                    createCell("合計", { bold: true, width: 5600, align: AlignmentType.RIGHT }),
-                    createCell("", { width: 800 }),
-                    createCell("", { width: 800 }),
-                    createCell("", { width: 1000 }),
-                    createCell(total, { bold: true, width: 1000 }),
-                    createCell("", { width: 2400 })
+                    cell("合計", { bold: true, width: 6400, align: AlignmentType.RIGHT }),
+                    cell(totalText, { bold: true, width: 1000 }),
+                    cell("元", { bold: true, width: 1960 })
                 ]
-            }));
+            });
 
             const itemTable = new Table({
-                width: { size: 9000, type: WidthType.DXA },
-                rows: itemRows
+                width: { size: 9360, type: WidthType.DXA },
+                rows: [itemHeader, ...itemBody, totalRow]
+            });
+
+            // 簽名欄
+            const signTable = new Table({
+                width: { size: 9360, type: WidthType.DXA },
+                rows: [
+                    new TableRow({
+                        children: [
+                            cell("請購單位", { bold: true, width: 2340 }),
+                            cell("經辦單位", { bold: true, width: 2340 }),
+                            cell("會計室", { bold: true, width: 2340 }),
+                            cell("機關長官", { bold: true, width: 2340 })
+                        ]
+                    }),
+                    new TableRow({
+                        children: [
+                            cell("請購人\n\n\n", { width: 2340 }),
+                            cell("承辦人\n\n\n", { width: 2340 }),
+                            cell("\n\n\n", { width: 2340 }),
+                            cell("\n\n\n", { width: 2340 })
+                        ]
+                    }),
+                    new TableRow({
+                        children: [
+                            cell("單位主管\n\n", { width: 2340 }),
+                            cell("主管\n\n", { width: 2340 }),
+                            cell("", { width: 2340 }),
+                            cell("", { width: 2340 })
+                        ]
+                    })
+                ]
             });
 
             const doc = new Document({
                 sections: [{
-                    properties: {},
+                    properties: { page: { margin: { top: 720, bottom: 720, left: 720, right: 720 } } },
                     children: [
                         new Paragraph({
-                            children: [new TextRun({ text: "高雄市路竹區下坑國民小學", font: "微軟正黑體", size: 32, bold: true })],
                             alignment: AlignmentType.CENTER,
-                            spacing: { after: 100 }
+                            children: [new TextRun({ text: "高雄市路竹區下坑國民小學", font: "微軟正黑體", size: 36, bold: true })],
+                            spacing: { after: 80 }
                         }),
                         new Paragraph({
-                            children: [new TextRun({ text: "粘貼憑證用紙", font: "微軟正黑體", size: 28, bold: true })],
                             alignment: AlignmentType.CENTER,
-                            spacing: { after: 300 }
-                        }),
-                        amountTable,
-                        new Paragraph({ text: "", spacing: { after: 200 } }),
-                        new Paragraph({
-                            children: [new TextRun({ text: "請 購（修）單", font: "微軟正黑體", size: 28, bold: true })],
-                            alignment: AlignmentType.CENTER,
-                            spacing: { after: 100 }
-                        }),
-                        new Paragraph({
-                            children: [new TextRun({ text: `填單日期：${formDate}          經費來源：${fundSource}`, font: "微軟正黑體", size: 22 })],
-                            alignment: AlignmentType.CENTER,
+                            children: [new TextRun({ text: "粘貼憑證用紙", font: "微軟正黑體", size: 32, bold: true })],
                             spacing: { after: 200 }
                         }),
-                        itemTable
+                        amountTable,
+                        new Paragraph({ spacing: { after: 200 } }),
+                        new Paragraph({
+                            alignment: AlignmentType.CENTER,
+                            children: [new TextRun({ text: "請 購（修）單", font: "微軟正黑體", size: 28, bold: true })],
+                            spacing: { after: 80 }
+                        }),
+                        new Paragraph({
+                            alignment: AlignmentType.CENTER,
+                            children: [new TextRun({ text: `填單日期：${formDate}      經費來源：${fundSource}`, font: "微軟正黑體", size: 20 })],
+                            spacing: { after: 160 }
+                        }),
+                        itemTable,
+                        new Paragraph({ spacing: { after: 200 } }),
+                        signTable
                     ]
                 }]
             });
@@ -268,8 +300,7 @@
 
         function resetForm() {
             document.getElementById("itemRows").innerHTML = "";
-            itemCount = 0;
-            for (let i = 0; i < 5; i++) addItemRow();
+            for (let i = 0; i < 6; i++) addItemRow();
             document.getElementById("purpose").value = "";
             document.getElementById("formDate").value = "";
             document.getElementById("fundSource").value = "";
@@ -277,7 +308,7 @@
         }
 
         window.onload = () => {
-            for (let i = 0; i < 5; i++) addItemRow();
+            for (let i = 0; i < 6; i++) addItemRow();
         };
     </script>
 </body>
